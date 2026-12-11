@@ -34,7 +34,7 @@ export function MorphemeBreakdown({ className }: { className?: string }) {
       <div
         role="group"
         aria-label="bilmediysen, split into its suffixes"
-        className="flex justify-center pb-24"
+        className="flex justify-center gap-1 pb-24 sm:gap-1.5"
       >
         {morphemes.map((piece, index) => {
           const on = index === active;
@@ -54,13 +54,12 @@ export function MorphemeBreakdown({ className }: { className?: string }) {
             >
               <span
                 className={cn(
-                  "block border border-primary/35 px-[0.04em] font-heading text-[clamp(1.875rem,8.5vw,5rem)] leading-[1.05] tracking-[-0.02em] transition-colors",
-                  index > 0 && "-ml-px",
+                  "block rounded-lg border px-[0.12em] pb-[0.04em] font-heading text-[clamp(1.75rem,8vw,4rem)] leading-[1.1] tracking-[-0.02em] transition-[background-color,border-color,box-shadow,transform] group-hover:-translate-y-0.5 group-active:translate-y-0",
                   on
-                    ? "relative z-10 border-primary bg-primary/10 text-primary"
+                    ? "relative z-10 border-seal bg-raised text-ink shadow-[var(--shadow-lift)]"
                     : built
-                      ? "text-foreground group-hover:bg-muted"
-                      : "text-foreground/30 group-hover:bg-muted"
+                      ? "border-rule bg-raised text-ink shadow-[var(--shadow-key-soft,var(--shadow-raised))] group-hover:border-rule-2"
+                      : "border-rule bg-paper-2 text-ink/35 group-hover:border-rule-2"
                 )}
               >
                 {piece.text}
@@ -70,14 +69,14 @@ export function MorphemeBreakdown({ className }: { className?: string }) {
                   "absolute left-1/2 top-full w-max max-w-[3.25rem] -translate-x-1/2 sm:max-w-[6.5rem] text-center text-[11px] leading-4 transition-colors sm:text-[13px]",
                   index % 2 ? "mt-12" : "mt-2.5",
                   piece.drop ? "sm:mt-11" : "sm:mt-2.5",
-                  on ? "text-primary" : "text-muted-foreground"
+                  on ? "text-ink" : "text-mute"
                 )}
               >
                 {index % 2 || piece.drop ? (
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute left-1/2 -top-10 h-9 w-px -translate-x-1/2 bg-primary/35 sm:-top-8 sm:h-7",
+                      "absolute left-1/2 -top-10 h-9 w-px -translate-x-1/2 bg-rule sm:-top-8 sm:h-7",
                       !piece.drop && "sm:hidden",
                       !(index % 2) && "hidden sm:block"
                     )}
@@ -90,21 +89,21 @@ export function MorphemeBreakdown({ className }: { className?: string }) {
         })}
       </div>
 
-      <div className="min-h-[6.5rem] border-t border-border pt-4" aria-live="polite">
-        <p className="font-heading text-2xl tracking-tight sm:text-3xl">
+      <div className="min-h-[6.5rem]" aria-live="polite">
+        <p className="text-2xl tracking-tight text-ink sm:text-3xl">
           {morphemes.map((piece, index) =>
             index <= active ? (
-              <span key={piece.text} className={index === active ? "text-primary" : undefined}>
+              <span key={piece.text} className={index === active ? "underline decoration-seal decoration-1 underline-offset-[6px]" : undefined}>
                 {piece.text}
               </span>
             ) : null
           )}
-          <span className="text-muted-foreground"> = </span>
+          <span className="text-mute"> = </span>
           <span className="arc">
             <TextMorph>{`“${current.gloss}”`}</TextMorph>
           </span>
         </p>
-        <p className="mt-2 text-sm leading-6 text-foreground/80">{current.note}</p>
+        <p className="mt-2 italic leading-6 text-mute">{current.note}</p>
       </div>
     </div>
   );

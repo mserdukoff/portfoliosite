@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ParseTree, type Parse } from "@/components/parse-tree";
 import { cn } from "@/lib/utils";
 
+/** Wrapping row of buttons: always visible, never overflows. */
 function Choices<T extends string>({
   label,
   options,
@@ -18,19 +19,18 @@ function Choices<T extends string>({
   lang?: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2 font-mono text-[12px]">
+    <div role="group" aria-label={label} lang={lang} className="flex flex-wrap gap-1.5">
       {options.map((option) => (
         <button
           key={option.id}
           type="button"
-          lang={lang}
           aria-pressed={option.id === value}
           onClick={() => onChange(option.id)}
           className={cn(
-            "cursor-pointer border px-3 py-1.5 transition-colors",
+            "cursor-pointer rounded-full border px-3 py-1 text-[0.9375rem] outline-none transition-colors focus-visible:outline-2 focus-visible:outline-seal",
             option.id === value
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-border text-foreground/80 hover:border-foreground hover:text-foreground"
+              ? "border-ink bg-ink text-paper"
+              : "border-rule-2 bg-paper text-ink-2 hover:border-ink hover:text-ink",
           )}
         >
           {option.text}
@@ -38,6 +38,14 @@ function Choices<T extends string>({
       ))}
     </div>
   );
+}
+
+function Output({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("min-w-0", className)} {...props} />;
+}
+
+function Lang({ children }: { children: React.ReactNode }) {
+  return <p className="text-sm text-mute">{children}</p>;
 }
 
 /* Syntax: one set of relations, whatever the word order or language. */
@@ -100,9 +108,11 @@ const parseOptions: { id: ParseId; text: string }[] = [
 export function DependencyDemo() {
   const [id, setId] = useState<ParseId>("ru");
   return (
-    <div>
+    <div className="grid gap-4">
       <Choices label="Sentence" options={parseOptions} value={id} onChange={setId} />
-      <ParseTree key={id} parse={parses[id]} className="mt-6" />
+      <Output>
+        <ParseTree key={id} parse={parses[id]} />
+      </Output>
     </div>
   );
 }
@@ -126,12 +136,12 @@ const germanVerbs = [
 
 function Sentence({ lang, words }: { lang: string; words: readonly Piece[] }) {
   return (
-    <p lang={lang} className="font-heading text-[clamp(1.5rem,3.4vw,2.25rem)] leading-tight">
+    <p lang={lang} className="text-[clamp(1.5rem,3.4vw,2.25rem)] leading-tight text-ink">
       {words.map((word, i) => (
         <span key={`${word.stem}-${i}`}>
           {i ? " " : null}
           {word.stem}
-          {word.end ? <span className="text-primary underline decoration-primary/50 underline-offset-[6px]">{word.end}</span> : null}
+          {word.end ? <span className="text-ink underline decoration-seal decoration-1 underline-offset-[6px]">{word.end}</span> : null}
         </span>
       ))}
     </p>
@@ -145,34 +155,27 @@ export function AgreementDemo() {
   const de = germanVerbs.find((item) => item.id === verb) ?? germanVerbs[0];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
-      <div>
-        <p className="font-mono text-[11px] text-muted-foreground">Italian: pick the subject</p>
-        <div className="mt-3">
-          <Choices label="Italian subject" lang="it" options={italianSubjects} value={subject} onChange={setSubject} />
-        </div>
-        <div className="mt-6 border-t border-border pt-4">
+    <div className="grid gap-8">
+      <div className="grid gap-3">
+        <Lang>Italian: pick the subject</Lang>
+        <Choices label="Italian subject" lang="it" options={italianSubjects} value={subject} onChange={setSubject} />
+        <Output>
           <Sentence lang="it" words={it.words} />
-          <p className="mt-2 font-mono text-[11px] leading-5 text-muted-foreground">
-            {it.gloss}: the possessive, the noun, and the participle all take the same ending
+          <p className="mt-2 text-[15px] italic leading-6 text-mute">
+            {it.gloss}: the possessive, noun and participle share one ending
           </p>
-        </div>
+        </Output>
       </div>
-      <div>
-        <p className="font-mono text-[11px] text-muted-foreground">German: pick the verb</p>
-        <div className="mt-3">
-          <Choices label="German verb" lang="de" options={germanVerbs} value={verb} onChange={setVerb} />
-        </div>
-        <div className="mt-6 border-t border-border pt-4">
-          <Sentence
-            lang="de"
-            words={[{ stem: "Ich" }, { stem: de.verb }, { stem: "", end: de.article }, de.noun]}
-          />
-          <p className="mt-2 font-mono text-[11px] leading-5 text-muted-foreground">
+      <div className="grid gap-3">
+        <Lang>German: pick the verb</Lang>
+        <Choices label="German verb" lang="de" options={germanVerbs} value={verb} onChange={setVerb} />
+        <Output>
+          <Sentence lang="de" words={[{ stem: "Ich" }, { stem: de.verb }, { stem: "", end: de.article }, de.noun]} />
+          <p className="mt-2 text-[15px] italic leading-6 text-mute">
             {de.text} ({de.gloss}) takes the {de.kase}, so the article becomes {de.article}
             {"end" in de.noun ? " and the noun takes -es" : ""}
           </p>
-        </div>
+        </Output>
       </div>
     </div>
   );
@@ -194,15 +197,15 @@ export function KanjiDemo() {
   const word = readings.find((item) => item.id === id) ?? readings[0];
 
   return (
-    <div>
+    <div className="grid gap-4">
       <Choices label="Word" lang="ja" options={readings} value={id} onChange={setId} />
-      <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4 border-t border-border pt-6">
-        <p lang="ja" className="text-[clamp(2.5rem,6vw,3.75rem)] leading-none">
+      <Output className="flex flex-wrap items-end gap-x-8 gap-y-3">
+        <p lang="ja" className="text-[clamp(2.5rem,6vw,3.75rem)] leading-none text-ink">
           {word.segments.map((segment: Segment) =>
             segment.reading ? (
-              <ruby key={segment.text} className={segment.target ? "text-primary" : undefined}>
+              <ruby key={segment.text} className={segment.target ? "text-seal" : undefined}>
                 {segment.text}
-                <rt className={cn("text-[0.3em]", segment.target ? "text-primary" : "text-muted-foreground")}>
+                <rt className={cn("text-[0.3em]", segment.target ? "text-seal" : "text-mute")}>
                   {segment.reading}
                 </rt>
               </ruby>
@@ -211,13 +214,13 @@ export function KanjiDemo() {
             )
           )}
         </p>
-        <p className="pb-1 font-mono text-[12px] leading-5 text-muted-foreground">
+        <p className="pb-1 text-[15px] italic leading-6 text-mute">
           {word.meaning}
           <span className="block">
-            生 is read <span lang="ja" className="text-primary">{word.reading}</span> here
+            生 is read <span lang="ja" className="not-italic text-seal">{word.reading}</span> here
           </span>
         </p>
-      </div>
+      </Output>
     </div>
   );
 }
@@ -248,36 +251,31 @@ export function ValidatorDemo() {
   const draft = drafts.find((item) => item.id === id) ?? drafts[0];
 
   return (
-    <div>
-      <p className="font-mono text-[11px] text-muted-foreground">Prompt: write A1 Japanese about a morning at the market</p>
-      <div className="mt-3">
-        <Choices label="Version" options={drafts} value={id} onChange={setId} />
-      </div>
-      <div className="mt-6 border-t border-border pt-5">
-        <p lang="ja" className="text-[clamp(1.375rem,3.4vw,2rem)] leading-[1.6] [word-break:auto-phrase]">
+    <div className="grid gap-4">
+      <Lang>Prompt: write A1 Japanese about a morning at the market</Lang>
+      <Choices label="Version" options={drafts} value={id} onChange={setId} />
+      <Output>
+        <p lang="ja" className="text-[clamp(1.375rem,3.4vw,2rem)] leading-[1.6] text-ink [word-break:auto-phrase]">
           {draft.words.map((word: Piece, i) => (
             <span key={i}>
               {word.stem}
               {word.end ? (
-                <mark className="bg-primary/15 px-0.5 text-primary underline decoration-primary/60 decoration-wavy underline-offset-[6px]">
+                <mark className="bg-transparent px-0.5 text-seal underline decoration-seal decoration-wavy underline-offset-[6px]">
                   {word.end}
                 </mark>
               ) : null}
             </span>
           ))}
         </p>
-        <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[12px]">
-          {draft.flags.map((flag: string) => (
-            <span key={flag} className="border border-primary/40 px-2 py-0.5 text-primary">
-              {flag}
-            </span>
-          ))}
-          <span className={draft.pass ? "text-signal" : "text-muted-foreground"}>{draft.verdict}</span>
+        <p className="mt-3 text-sm text-mute">
+          {draft.flags.length ? <span className="font-mono text-[12px] text-seal">{draft.flags.join(" · ")}</span> : null}
+          {draft.flags.length ? " " : null}
+          {draft.verdict}
         </p>
         {draft.pass ? (
-          <p className="mt-2 text-[13px] text-foreground/80">Every morning I go to the market. Then I buy fish.</p>
+          <p className="mt-2 italic text-mute">Every morning I go to the market. Then I buy fish.</p>
         ) : null}
-      </div>
+      </Output>
     </div>
   );
 }

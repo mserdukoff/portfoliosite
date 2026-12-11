@@ -15,7 +15,7 @@ const metrics = languages.map((language) => ({
 const data = [
   {
     label: "Matt",
-    color: "var(--primary)",
+    color: "var(--ink)",
     values: Object.fromEntries(
       languages.map((language) => [language.name, language.score])
     ),
@@ -35,7 +35,7 @@ export function LanguageRadar({
         <RadarGrid showLabels={false} />
         <RadarAxis />
         <RadarLabels fontSize={fontSize} />
-        <RadarArea index={0} />
+        <RadarArea index={0} showGlow={false} />
       </RadarChart>
     </div>
   );

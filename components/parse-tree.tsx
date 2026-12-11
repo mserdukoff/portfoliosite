@@ -100,7 +100,7 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={related ? 1.6 : 1}
-                className={related ? "text-primary" : "text-border"}
+                className={related ? "text-seal" : "text-rule"}
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={still ? { duration: 0 } : { duration: 0.7, delay: 0.12 * i, ease: [0.22, 1, 0.36, 1] }}
@@ -109,9 +109,9 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
                 x={(center(arc.from) + center(arc.to)) / 2}
                 y={labelY(arc)}
                 textAnchor="middle"
-                className={related ? "fill-primary" : "fill-muted-foreground"}
+                className={related ? "fill-seal" : "fill-mute"}
                 fontSize="9"
-                fontFamily="var(--font-plex-mono)"
+                fontFamily="var(--font-spacemono)"
               >
                 {arc.label}
               </text>
@@ -127,7 +127,7 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
                 cx={x}
                 cy={BASE_Y}
                 r={on ? 5 : 3.5}
-                className={on ? "fill-primary" : "fill-foreground"}
+                className={on ? "fill-seal" : "fill-ink"}
               />
             </g>
           );
@@ -135,7 +135,7 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
       </svg>
       <div
         lang={parse.lang}
-        className="-mx-1 mx-auto mt-1 flex justify-between px-1"
+        className="mx-auto mt-1 flex justify-between gap-1"
         style={{ maxWidth: `${tokens.length * 7.5}rem` }}
       >
         {tokens.map((item, index) => (
@@ -144,17 +144,17 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
             type="button"
             onClick={() => setActive(index)}
             className={cn(
-              "group min-w-0 flex-1 cursor-pointer py-2 text-center font-heading text-sm",
-              index === active ? "text-primary-foreground" : "text-foreground/75 hover:text-foreground"
+              "group min-w-0 flex-1 cursor-pointer rounded-full border px-1 py-1 text-center text-base transition-colors",
+              index === active
+                ? "border-ink bg-ink text-paper"
+                : "border-rule-2 bg-paper text-ink-2 hover:border-ink hover:text-ink"
             )}
             aria-pressed={index === active}
           >
             <span
               className={cn(
-                "inline-block rounded-sm px-1.5 py-0.5 transition-colors",
-                index === active
-                  ? "bg-primary"
-                  : "underline decoration-foreground/30 decoration-dotted underline-offset-4 group-hover:bg-muted"
+                "inline-block px-1 transition-colors",
+                ""
               )}
             >
               {item.text}
@@ -162,11 +162,11 @@ export function ParseTree({ parse = italian, className }: { parse?: Parse; class
           </button>
         ))}
       </div>
-      <div className="mt-3 min-h-[4.5rem] border-t border-border pt-3">
-        <p className="font-mono text-[12px] text-muted-foreground">
+      <div className="mt-4 min-h-[4.5rem]">
+        <p className="label">
           {token.pos}
         </p>
-        <p className="mt-1 text-sm leading-6 text-foreground/80">{token.note}</p>
+        <p className="mt-1 italic leading-6 text-mute">{token.note}</p>
       </div>
     </div>
   );

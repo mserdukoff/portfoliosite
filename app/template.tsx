@@ -1,5 +1,3 @@
-import { PageFade } from "@/components/page-fade";
-
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <PageFade>{children}</PageFade>;
+  return <div className="fade-in flex flex-1 flex-col">{children}</div>;
 }

@@ -1,16 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BookOpen, FileCheck } from "lucide-react";
-import {
-  CaseLayout,
-  CaseSection,
-  FactsPanel,
-  Panel,
-  Points,
-  Rows,
-  StackPanel,
-} from "@/components/case-study";
-import { PageHero } from "@/components/page-hero";
+import { CaseHead, CaseNext, CaseSection, CaseShot, Defs, Points, Specimen } from "@/components/case/case-kit";
+import { GithubIcon } from "@/components/ui/brand-icons";
 
 export const metadata: Metadata = {
   title: "Lociros",
@@ -33,11 +23,6 @@ const languages = [
   { name: "Russian", analyzer: "razdel + pymorphy3", catches: "extra cases, participles, бы, который-clauses" },
 ];
 
-const kanji = [
-  { char: "市", reading: "し", meaning: "market, city, town", strokes: 5, jlpt: "N3" },
-  { char: "場", reading: "じょう", meaning: "location, place", strokes: 12, jlpt: "N4" },
-];
-
 const learner = [
   {
     title: "Placement by reading",
@@ -49,7 +34,7 @@ const learner = [
   },
   {
     title: "New versus known",
-    body: "Every card on the shelf counts content words you have already met against new ones, by token, so a recycled word that shows up three times counts three times.",
+    body: "Every card on the shelf counts content words you have already met against new ones, by token.",
   },
   {
     title: "What to read next",
@@ -59,7 +44,7 @@ const learner = [
 
 function Flagged({ children }: { children: React.ReactNode }) {
   return (
-    <mark className="bg-primary/15 px-0.5 text-primary underline decoration-primary/60 decoration-wavy underline-offset-[6px]">
+    <mark className="bg-transparent px-0.5 text-seal underline decoration-seal decoration-wavy underline-offset-[6px]">
       {children}
     </mark>
   );
@@ -67,179 +52,117 @@ function Flagged({ children }: { children: React.ReactNode }) {
 
 export default function LocirosPage() {
   return (
-    <article className="accent-teal">
-      <PageHero
-        eyebrow="Case study"
+    <article>
+      <CaseHead
+        slug="lociros"
         title="Lociros"
-        lead="Graded readers where A2 is actually A2. Ask a model for beginner text and it reaches for grammar a beginner has not met yet, so Lociros treats the CEFR level as a constraint it can check."
-        links={
-          <>
-            <a href="https://lociros.com" className="hud-btn">
-              lociros.com <span aria-hidden>↗</span>
-            </a>
-            <a href="https://github.com/mserdukoff/lociros" className="hud-btn border-border">
-              Source <span aria-hidden>↗</span>
-            </a>
-            <Link href="/linguistics" className="hud-btn border-border">
-              The linguistics
-            </Link>
-          </>
-        }
-        aside={
-          <FactsPanel
-            href="https://lociros.com"
-            site="lociros.com"
-            items={[
-              ["Role", "Sole developer"],
-              ["Timeline", "2026"],
-              ["Languages", String(languages.length)],
-              ["Levels", "A1–B2"],
-              ["Method", "Checked generation"],
-            ]}
-          />
-        }
+        lead="Graded readers where A2 is actually A2, in Japanese, Arabic, Italian, and Russian."
+        meta="Sole developer · 2026 · Next.js, FastAPI, Supabase, Sudachi, CAMeL Tools, spaCy, pymorphy3"
+        links={[
+          { href: "https://lociros.com", label: "Visit site" },
+          { href: "https://github.com/mserdukoff/lociros", label: "Source", icon: <GithubIcon aria-hidden /> },
+        ]}
+      />
+      <CaseShot
+        src="/lociros-preview.png"
+        alt="Lociros homepage: Graded readers where A2 is actually A2, beside an A2 Japanese passage with one word tapped open for its reading and grammar"
+        width={1650}
+        height={904}
       />
 
-      <div className="wrap pb-20 pt-10">
-        <Panel icon={FileCheck} title="Write A1 Japanese about a morning at the market">
-          <ol className="divide-y divide-border">
-            <li className="grid gap-3 p-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:p-6">
-              <span className="font-mono text-[12px] text-muted-foreground">Draft</span>
+      <div className="pt-8">
+        <CaseSection title="Every draft gets checked">
+          <p>
+            Ask a model for beginner text and it reaches for grammar a beginner has not met yet, so Lociros treats the
+            CEFR level as a constraint it can check. A validator decides what level a draft is; the model never grades
+            its own writing.
+          </p>
+          <Specimen caption="Write A1 Japanese about a morning at the market. The draft and rewrite are real validator output: て-form and ている are off the table at A1, and the polite present passes.">
+            <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <p lang="ja" className="text-[clamp(1.5rem,4vw,2.25rem)] leading-[1.6] [word-break:auto-phrase]">
-                  毎朝、市場に<Flagged>行って</Flagged>、魚を
-                  <Flagged>買っています</Flagged>。
+                <span className="label">Draft</span>
+                <p lang="ja" className="mt-1.5 text-[1.375rem] leading-[1.6] text-ink [word-break:auto-phrase]">
+                  毎朝、市場に<Flagged>行って</Flagged>、魚を<Flagged>買っています</Flagged>。
                 </p>
-                <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[12px]">
-                  <span className="border border-primary/40 px-2 py-0.5 text-primary">ja:te_form (て)</span>
-                  <span className="border border-primary/40 px-2 py-0.5 text-primary">ja:te_iru (て)</span>
-                  <span className="text-muted-foreground">Fails A1</span>
-                </p>
+                <p className="label mt-2 text-seal">Fails A1</p>
               </div>
-            </li>
-            <li className="grid gap-3 p-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:p-6">
-              <span className="font-mono text-[12px] text-muted-foreground">Rewrite</span>
               <div>
-                <p lang="ja" className="text-[clamp(1.5rem,4vw,2.25rem)] leading-[1.6] [word-break:auto-phrase]">
+                <span className="label">Rewrite</span>
+                <p lang="ja" className="mt-1.5 text-[1.375rem] leading-[1.6] text-ink [word-break:auto-phrase]">
                   毎朝、市場に行きます。そして、魚を買います。
                 </p>
-                <p className="mt-3 text-[13px] text-foreground/80">
-                  Every morning I go to the market. Then I buy fish.
-                </p>
-                <p className="mt-2 font-mono text-[12px] text-signal">Passes A1, shelved</p>
+                <p className="mt-1 text-[0.9375rem]">Every morning I go to the market. Then I buy fish.</p>
+                <p className="label mt-1 text-ink">Passes A1, shelved</p>
               </div>
-            </li>
+            </div>
+          </Specimen>
+          <ol>
+            {pipeline.map(([step, detail]) => (
+              <li key={step}>
+                <strong>{step}.</strong> {detail}
+              </li>
+            ))}
           </ol>
-        </Panel>
+        </CaseSection>
 
-        <CaseLayout
-          main={
-            <>
-              <CaseSection
-                code="01"
-                title="Every draft gets checked"
-                lead="A validator decides what level a draft is, so the model never grades its own writing. The draft and rewrite above are real validator output: て-form and ている are both off the table at A1, and the polite present passes."
-              >
-                <ol className="mt-6 divide-y divide-border border-y border-border">
-                  {pipeline.map(([step, detail], i) => (
-                    <li key={step} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                      <span className="font-mono text-[12px]">
-                        <span className="mr-2 text-primary">{String(i + 1).padStart(2, "0")}</span>
-                        {step}
-                      </span>
-                      <span className="text-[13px] leading-6 text-muted-foreground">{detail}</span>
-                    </li>
-                  ))}
-                </ol>
-              </CaseSection>
+        <CaseSection title="One analyzer per language">
+          <p>
+            Each language drifts upward in its own way, so each gets its own analyzer and its own rules. CEFR levels
+            live in hand-edited JSON per language, with allowed cases, tenses, and constructions and a cap on
+            over-level words.
+          </p>
+          <ul>
+            {languages.map((l) => (
+              <li key={l.name}>
+                <strong>{l.name}</strong> ({l.analyzer}): {l.lang ? <span lang={l.lang}>{l.catches}</span> : l.catches}
+              </li>
+            ))}
+          </ul>
+        </CaseSection>
 
-              <CaseSection
-                code="02"
-                title="One analyzer per language"
-                lead="Each language drifts upward in its own way, so each gets its own analyzer and its own rules. CEFR levels live in hand-edited JSON per language, with allowed cases, tenses, and constructions and a cap on over-level words."
-              >
-                <ul className="mt-6 divide-y divide-border border-y border-border">
-                  {languages.map((language) => (
-                    <li
-                      key={language.name}
-                      className="grid gap-1 py-3.5 sm:grid-cols-[8rem_11rem_minmax(0,1fr)] sm:items-baseline sm:gap-4"
-                    >
-                      <span className="font-heading text-[16px]">{language.name}</span>
-                      <span className="font-mono text-[12px] text-primary">{language.analyzer}</span>
-                      <span className="text-[13px] text-muted-foreground">
-                        {language.lang ? <span lang={language.lang}>{language.catches}</span> : language.catches}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </CaseSection>
+        <CaseSection title="Every word arrives analyzed">
+          <p>
+            The reader is built on the same analysis the validator used. Tap a word for its lemma, level, grammar, and
+            gloss. Japanese words break into kanji with each reading aligned to its character, and Arabic words show
+            their root and verb form.
+          </p>
+          <Specimen caption="Kanji details come from a bundled KANJIDIC2 lexicon of about 13,100 characters; stroke order animates from KanjiVG.">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <ruby lang="ja" className="text-5xl text-ink">
+                市場<rt className="text-[12px] text-mute">しじょう</rt>
+              </ruby>
+              <span className="text-lg text-ink">market</span>
+              <span className="label">noun / A2</span>
+            </div>
+            <p className="mt-3 text-[0.9375rem]">
+              <span lang="ja" className="text-ink">市</span> <span lang="ja">し</span>, market, city, town (5 strokes,
+              JLPT N3). <span lang="ja" className="text-ink">場</span> <span lang="ja">じょう</span>, location, place
+              (12 strokes, JLPT N4).
+            </p>
+          </Specimen>
+        </CaseSection>
 
-              <CaseSection
-                code="03"
-                title="Every word arrives analyzed"
-                lead="The reader is built on the same analysis the validator used. Tap a word for its lemma, level, grammar, and gloss. Japanese words break into kanji, with each reading aligned to its character, and Arabic words show their root and verb form."
-              >
-                <Panel icon={BookOpen} title="Word gloss" className="mt-6">
-                  <div className="px-4 py-5 sm:px-6">
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                      <ruby lang="ja" className="text-4xl">
-                        市場<rt className="text-[12px] text-muted-foreground">しじょう</rt>
-                      </ruby>
-                      <span className="text-[16px]">market</span>
-                      <span className="font-mono text-[12px] text-muted-foreground">noun / A2</span>
-                    </div>
-                    <ul className="mt-5 divide-y divide-border border-t border-border">
-                      {kanji.map((item) => (
-                        <li key={item.char} className="grid grid-cols-[3rem_minmax(0,1fr)] items-center gap-3 py-3">
-                          <span lang="ja" className="text-3xl text-primary">{item.char}</span>
-                          <span className="text-[13px] leading-6">
-                            <span lang="ja">{item.reading}</span>, {item.meaning}
-                            <span className="block font-mono text-[11px] text-muted-foreground">
-                              {item.strokes} strokes / JLPT {item.jlpt}
-                            </span>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Panel>
-                <p className="mt-3 max-w-[72ch] text-[13px] leading-6 text-muted-foreground">
-                  Kanji details come from a bundled KANJIDIC2 lexicon of about
-                  13,100 characters. Stroke order animates from KanjiVG when the
-                  gloss opens.
-                </p>
-              </CaseSection>
+        <CaseSection title="A level that follows the reader">
+          <Defs items={learner} />
+        </CaseSection>
 
-              <CaseSection code="04" title="A level that follows the reader">
-                <Rows items={learner} />
-              </CaseSection>
-
-              <CaseSection
-                code="05"
-                title="Slow on purpose, safe to run"
-                lead="Writing, analyzing, maybe rewriting, and translating a passage takes 20 to 40 seconds, so generation runs as a background job the client polls instead of a request that holds a connection open."
-              >
-                <Points
-                  items={[
-                    "The pytest suites never call the LLM. Validators are tested on fixed sentences: て-form fails A1 and passes A2, congiuntivo fails B1 and passes B2.",
-                    "Guests get a device id, a placement read, and one passage. Signing up moves that progress onto a Supabase account.",
-                    "FastAPI runs as two replicas behind nginx, deployed with a rolling restart and a one-command rollback. The Next.js frontend and admin app are on Vercel.",
-                    "Generation is capped per account each month and rate limited per caller and per IP.",
-                  ]}
-                />
-              </CaseSection>
-            </>
-          }
-          rail={
-            <StackPanel>
-              Next.js 16, React 19, FastAPI, SQLAlchemy, Alembic, Supabase
-              (Postgres, Auth), Sudachi, CAMeL Tools, spaCy, razdel, pymorphy3,
-              KANJIDIC2, KanjiVG, OpenRouter, Stripe, Redis, Docker, nginx,
-              AWS Lightsail, Vercel.
-            </StackPanel>
-          }
-        />
+        <CaseSection title="Slow on purpose, safe to run">
+          <p>
+            Writing, analyzing, maybe rewriting, and translating a passage takes 20 to 40 seconds, so generation runs as
+            a background job the client polls instead of a request that holds a connection open.
+          </p>
+          <Points
+            items={[
+              "The pytest suites never call the LLM. Validators are tested on fixed sentences: て-form fails A1 and passes A2, congiuntivo fails B1 and passes B2.",
+              "Guests get a device id, a placement read, and one passage. Signing up moves that progress onto a Supabase account.",
+              "FastAPI runs as two replicas behind nginx with a rolling restart and a one-command rollback. The Next.js frontend and admin app are on Vercel.",
+              "Generation is capped per account each month and rate limited per caller and per IP.",
+            ]}
+          />
+        </CaseSection>
       </div>
+
+      <CaseNext href="/work/grammario" title="Grammario" slug="grammario" />
     </article>
   );
 }

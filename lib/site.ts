@@ -26,16 +26,104 @@ export const site = {
     "I speak Russian and study Italian, Turkish, German, Hebrew, and Japanese, and that is where the NLP work comes from. Knowing firsthand that Turkish stacks suffixes while Italian inflects is why Grammario runs a different analysis strategy per language family instead of one generic pipeline.",
 } as const;
 
+/**
+ * Site map, in homepage order. Contact lives in the footer of every page.
+ */
 export const nav = [
-  { id: "work", code: "01", label: "Work", href: "/work" },
-  { id: "projects", code: "02", label: "Projects", href: "/projects" },
-  { id: "linguistics", code: "03", label: "Linguistics", href: "/linguistics" },
-  { id: "writing", code: "04", label: "Writing", href: "/journal" },
-  { id: "about", code: "05", label: "About", href: "/about" },
-  { id: "contact", code: "06", label: "Contact", href: "/contact" },
+  { id: "about", label: "About", href: "/about" },
+  { id: "work", label: "Work", href: "/work" },
+  { id: "language", label: "On language", href: "/language" },
+  { id: "writing", label: "Writing", href: "/writing" },
+  { id: "contact", label: "Contact", href: "#contact" },
 ] as const;
 
 export type NavId = (typeof nav)[number]["id"];
+
+/** Short "who I am" lines used on the homepage and the About page. */
+export const intro = {
+  headline: "Engineer by trade.",
+  headlineEm: "Linguist by habit.",
+  short:
+    "I’m Matt, an AI and software engineer in Boston. I keep building tools about language because I can’t stop wondering how languages work.",
+  body: [
+    "I’m Matt, a software engineer in Boston. I keep building tools about language because I can’t stop wondering how languages work: why Russian puts so much meaning into the ends of words, how a Japanese verb carries politeness, what it really takes to read a page in a language you’re still learning.",
+    "Days, I build AI products at Hime. Evenings, I’m working on a part-time MS in Applied Data Analytics at BU, drawing, or playing tennis.",
+  ],
+  facts: [
+    { label: "Based", value: "Boston, MA" },
+    { label: "Studying", value: "MS, BU" },
+    { label: "Signs as", value: "MVS" },
+    { label: "Status", value: "Open to roles" },
+  ],
+} as const;
+
+/** Opinions on learning languages (homepage + /language). */
+export const claims = [
+  {
+    title: "Grammar deserves an explanation, not a drill.",
+    body: "Telling a learner a form is wrong isn’t teaching. Telling them why, and what a native speaker would hear instead, is.",
+  },
+  {
+    title: "Read at your level, then one step past it.",
+    body: "Most texts are either too easy to teach you anything or too hard to enjoy. The useful zone is narrow, and you can measure it.",
+  },
+  {
+    title: "The hard part lives at the ends of words.",
+    body: "In Russian, Turkish or Japanese, the stem is easy. The endings carry case, tense, politeness, and who did what to whom.",
+  },
+  {
+    title: "Pick the variety you’ll actually live with.",
+    body: "Why I chose European Portuguese over Brazilian.",
+  },
+] as const;
+
+/** One Russian noun through its six cases, for the animated explainer. */
+export const nounCases = [
+  { end: "а", name: "Nominative", ru: "Книга на столе.", en: "The book is on the table." },
+  { end: "и", name: "Genitive", ru: "У меня нет книги.", en: "I don’t have the book." },
+  { end: "е", name: "Dative", ru: "Я рад книге.", en: "I’m glad about the book." },
+  { end: "у", name: "Accusative", ru: "Я читаю книгу.", en: "I’m reading the book." },
+  { end: "ой", name: "Instrumental", ru: "Я доволен книгой.", en: "I’m pleased with the book." },
+  { end: "е", name: "Prepositional", ru: "Я думаю о книге.", en: "I’m thinking about the book." },
+] as const;
+
+/** The language constellation: [name, note, x (0-1), y (0-1)]. */
+export const constellation = [
+  { name: "Русский", note: "reading · building readers", x: 0.17, y: 0.27, lang: "ru" },
+  { name: "日本語", note: "studying · building readers", x: 0.83, y: 0.27, lang: "ja" },
+  { name: "Türkçe", note: "parsed", x: 0.5, y: 0.9, lang: "tr" },
+  { name: "Español", note: "parsed", x: 0.5, y: 0.1, lang: "es" },
+  { name: "Italiano", note: "parsed", x: 0.83, y: 0.75, lang: "it" },
+  { name: "Deutsch", note: "parsed", x: 0.17, y: 0.75, lang: "de" },
+] as const;
+
+export const now = {
+  date: "Dec 2026",
+  items: [
+    { pre: "Building", em: "Wheelbase", post: "with two friends" },
+    { pre: "Studying for a", em: "BU MS", post: "part-time" },
+  ],
+} as const;
+
+/** Off-the-clock tiles on /about. */
+export const interests = [
+  { id: "sketch", kicker: "Sketchbook", title: "Pencil drawings", body: "Graphite portraits and street studies, mostly from life." },
+  { id: "court", kicker: "Court", title: "Tennis", body: "" },
+  {
+    id: "shelf",
+    kicker: "Shelf",
+    title: "Reading",
+    body: "Serious nonfiction and literary fiction. I liked Crime and Punishment enough to build a retrieval system on it.",
+  },
+  { id: "tag", kicker: "Signature", title: "MVS", body: "My initials, as a graffiti tag." },
+] as const;
+
+/** Earlier work not covered by `experience`. */
+export const freelance = {
+  role: "Freelance software engineer",
+  period: "~2 years",
+  summary: "Client web and data work.",
+} as const;
 
 export const impact = [
   {
@@ -289,6 +377,8 @@ export const taglines: Record<string, string> = {
   purser: "Changelog drafts from merged PRs",
   "skin-cancer-cnn": "Skin-lesion CNN, exported to Core ML",
   procmon: "htop-style process monitor in C++",
+  "global-terrorism-visualization": "WebGL globe over 177,000+ GTD records",
+  "teen-phone-addiction": "Random forest, tracked in MLflow, served by FastAPI",
 };
 
 export type Project = {
@@ -788,4 +878,15 @@ export function getJournal(slug: string) {
 
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
+}
+
+/** Per-project accent hue. Apply the returned class (`hue-ochre|clay|sage|pine`) to a card or section. */
+export const projectHue: Record<string, "ochre" | "clay" | "sage" | "pine"> = {
+  wheelbase: "ochre",
+  lociros: "clay",
+  grammario: "sage",
+};
+
+export function hueClass(slug: string) {
+  return `hue-${projectHue[slug] ?? "pine"}`;
 }

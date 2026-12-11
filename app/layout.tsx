@@ -1,46 +1,57 @@
 import type { Metadata, Viewport } from "next";
 import {
-  IBM_Plex_Mono,
-  JetBrains_Mono,
-  Newsreader,
+  Caveat,
+  EB_Garamond,
+  Instrument_Serif,
   Noto_Naskh_Arabic,
   Noto_Serif_JP,
   Pochaevsk,
+  Space_Mono,
 } from "next/font/google";
 import { SiteShell } from "@/components/site-shell";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin", "cyrillic"],
+// Display face. Latin only, so Cyrillic headlines fall through to Garamond.
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500"],
+// Reading face, with Cyrillic.
+const garamond = EB_Garamond({
+  variable: "--font-garamond",
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  style: ["normal", "italic"],
 });
 
+const spaceMono = Space_Mono({
+  variable: "--font-spacemono",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+// Margin notes only.
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin", "cyrillic"],
+  preload: false,
+});
+
+// Old Slavonic М for the logo and hero (lang="cu").
 const pochaevsk = Pochaevsk({
   variable: "--font-pochaevsk",
   subsets: ["cyrillic"],
   weight: "400",
 });
 
-// Display-only script specimens, so none is worth a preload.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  preload: false,
-});
-
+// Script specimens for the linguistics pages, so none is worth a preload.
 const notoJp = Noto_Serif_JP({
   variable: "--font-noto-jp",
   subsets: ["latin"],
   weight: "400",
-  preload: false,
 });
 
 const notoArabic = Noto_Naskh_Arabic({
@@ -50,8 +61,14 @@ const notoArabic = Noto_Naskh_Arabic({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#03060a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3e9cf" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a2a33" },
+  ],
 };
+
+// Runs before first paint so a stored theme never flashes the other one.
+const themeInit = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export const metadata: Metadata = {
   title: {
@@ -76,9 +93,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${jetbrains.variable} ${plexMono.variable} ${pochaevsk.variable} ${newsreader.variable} ${notoJp.variable} ${notoArabic.variable} h-full scroll-smooth antialiased`}
+      className={`${instrument.variable} ${garamond.variable} ${spaceMono.variable} ${caveat.variable} ${pochaevsk.variable} ${notoJp.variable} ${notoArabic.variable} h-full scroll-smooth antialiased`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
       <body className="min-h-full font-sans">
         <SiteShell>{children}</SiteShell>
       </body>

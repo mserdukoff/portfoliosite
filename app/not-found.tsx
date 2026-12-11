@@ -1,36 +1,29 @@
-/* eslint-disable @next/next/no-img-element */
-import Link from "next/link";
-import { FlowField } from "@/components/flow-field";
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 
 export default function NotFound() {
   return (
-    <article className="relative overflow-hidden bg-background">
-      <FlowField preset="neon" />
-      <div aria-hidden className="field-scrim pointer-events-none absolute inset-0" />
-      <img
-        src="/art/eel.webp"
-        alt=""
-        width={850}
-        height={900}
-        className="pointer-events-none absolute -right-[4%] top-1/2 h-auto w-[min(70vw,30rem)] -translate-y-1/2 opacity-40 sm:opacity-90"
-      />
-      <div className="wrap relative flex min-h-[80dvh] flex-col justify-center pb-16 pt-[calc(var(--bar-h)+3rem)]">
-        <p className="font-mono text-[12px] text-muted-foreground">
-          {"// 404 · No signal"}
-        </p>
-        <h1 className="mt-4 max-w-[14em] font-[family-name:var(--font-plex-mono)] text-[clamp(2.25rem,5vw,4rem)] font-normal leading-[1.05]">
-          This page is not here
-          <span aria-hidden className="cursor" />
+    <section className="plate dots on-teal">
+      <div className="wrap pb-20 pt-16 sm:pb-28 sm:pt-24">
+        <p className="mono opacity-80">404 · Not found</p>
+        <h1 className="mt-6 max-w-[14ch] text-[clamp(3.5rem,9vw,7rem)] text-cream">
+          This page is <i>not here.</i>
         </h1>
-        <div className="mt-8 flex flex-wrap gap-6 font-mono text-[13px]">
-          <Link href="/" className="hover:text-primary">
-            Go to the home page →
-          </Link>
-          <Link href="/journal" className="text-muted-foreground hover:text-primary">
-            Read the writing
-          </Link>
+        <p className="mt-6 max-w-[32rem] text-[1.375rem] leading-snug">
+          The path may have moved in the redesign, or never existed. The rest of the site is where you left it.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Button href="/" className="border-cream bg-cream text-teal">
+            Home
+          </Button>
+          <Button href="/work" variant="ghost" className="border-cream/60 text-cream">
+            Work →
+          </Button>
+          <span className="mono ml-1 flex items-center gap-1.5 opacity-80">
+            or press <Kbd>⌘K</Kbd>
+          </span>
         </div>
       </div>
-    </article>
+    </section>
   );
 }

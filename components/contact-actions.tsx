@@ -1,23 +1,18 @@
 "use client";
 
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
-import { TextMorph } from "@/components/arc/text-morph/text-morph";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { site } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
-const outline = cn(buttonVariants({ variant: "outline", size: "lg" }), "h-[3.25rem] px-4");
-
-export function ContactActions() {
+function useCopy() {
   const [copied, setCopied] = useState(false);
-
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 1800);
     return () => clearTimeout(timer);
   }, [copied]);
-
-  async function copyEmail() {
+  async function copy() {
     try {
       await navigator.clipboard.writeText(site.email);
       setCopied(true);
@@ -25,24 +20,45 @@ export function ContactActions() {
       window.location.href = `mailto:${site.email}`;
     }
   }
+  return { copied, copy };
+}
 
+/** Secondary button that copies the email address. */
+export function CopyEmailButton({
+  size,
+  variant = "secondary",
+  className,
+}: {
+  size?: "sm" | "md" | "lg";
+  variant?: "primary" | "secondary" | "ghost";
+  className?: string;
+}) {
+  const { copied, copy } = useCopy();
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <a href={`mailto:${site.email}`} className={cn(outline, "border-foreground")}>
-        {site.email}
-      </a>
-      <button type="button" onClick={copyEmail} className={cn(outline, "arc")}>
-        <TextMorph>{copied ? "Copied" : "Copy email"}</TextMorph>
-      </button>
+    <>
+      <Button
+        variant={variant}
+        size={size}
+        onClick={copy}
+        className={className}
+        icon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+      >
+        {copied ? "Copied" : "Copy email"}
+      </Button>
       <span role="status" className="sr-only">
         {copied ? "Email address copied" : ""}
       </span>
-      <a href={site.linkedin} className={outline}>
-        LinkedIn ↗
+    </>
+  );
+}
+
+export function ContactActions() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <a href={`mailto:${site.email}`} className="link text-[clamp(1.375rem,3vw,2rem)] tracking-[-0.02em]">
+        {site.email}
       </a>
-      <a href={site.x} className={outline}>
-        X {site.xHandle} ↗
-      </a>
+      <CopyEmailButton />
     </div>
   );
 }
